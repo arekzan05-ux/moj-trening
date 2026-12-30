@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101510">
+<title>Mój Trening</title>
+<style>
+:root{color-scheme:dark;--bg:#101510;--panel:#1b241d;--line:#2b3a2e;--green:#55cc8a;--muted:#a9b5aa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f3f6f2;font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 16px 48px}h1{font-size:28px;margin:10px 0 4px}h2{font-size:21px;margin:0 0 12px}.muted{color:var(--muted)}.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:17px;margin:16px 0}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}button,.tab{border:1px solid var(--line);background:var(--panel);color:#f3f6f2;border-radius:13px;padding:12px 15px;font-weight:650;font-size:15px;cursor:pointer}
+button.primary,.tab.active{background:var(--green);color:#092013;border-color:var(--green)}button:active{transform:scale(.98)}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#111912;color:white;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.exercise{border-top:1px solid var(--line);padding:13px 0}.exercise:first-child{border:0}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.small{font-size:13px}.pill{display:inline-block;background:#26382b;color:#b9f1ce;border-radius:20px;padding:4px 9px;font-size:12px}
+.hidden{display:none}.log{padding:10px 0;border-bottom:1px solid var(--line)}.log:last-child{border:0}.notice{font-size:13px;color:var(--muted);line-height:1.5}
+@media(min-width:560px){.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body><main>
+<div class="row"><div><div class="pill">PLAN A · B · C</div><h1>Mój Trening 💪</h1><div class="muted">Twój dziennik treningowy</div></div><div class="pill">Cel: 76 kg</div></div>
+<section class="card">
+ <div class="row"><h2>Moja waga</h2><span class="muted small" id="weightDate"></span></div>
+ <div class="grid"><div><label for="weight">Aktualna waga (kg)</label><input id="weight" type="number" step="0.1" inputmode="decimal" placeholder="np. 82.5"></div><div><label for="weightDateInput">Data</label><input id="weightDateInput" type="date"></div></div>
+ <button class="primary" style="margin-top:12px" id="saveWeight">Zapisz wagę</button><p class="notice" id="weightInfo">Wpisz wagę, aby rozpocząć śledzenie postępów.</p>
+</section>
+<nav><button class="tab active" data-tab="A">Trening A</button><button class="tab" data-tab="B">Trening B</button><button class="tab" data-tab="C">Trening C</button><button class="tab" data-tab="history">Historia</button></nav>
+<section class="card" id="workout">
+ <div class="row"><div><h2 id="workoutTitle">Trening A</h2><div class="muted small" id="workoutDay">Wtorek</div></div><span class="pill">Zapisz wynik</span></div>
+ <p class="notice">Wpisz ciężar i wykonane powtórzenia przy każdym ćwiczeniu. Nazwy ćwiczeń możesz zmienić.</p>
+ <div id="exerciseList"></div>
+ <button class="primary" id="saveWorkout">Zapisz trening</button>
+</section>
+<section class="card hidden" id="history"><h2>Historia treningów</h2><div id="historyList" class="muted">Nie ma jeszcze zapisanych treningów.</div></section>
+<section class="card"><h2>Twój tydzień</h2><div class="grid three"><div><b>Wtorek</b><p class="muted small">Trening A</p></div><div><b>Czwartek</b><p class="muted small">Trening B</p></div><div><b>Sobota</b><p class="muted small">Trening C</p></div></div><p class="notice">W pozostałe dni odpoczynek i 8–10 tys. kroków dziennie. Podczas treningu pij wodę małymi łykami.</p></section>
+<p class="notice">Dane zapisują się w pamięci tej przeglądarki na tym urządzeniu. Nie usuwaj danych przeglądarki, jeśli chcesz zachować historię.</p>
+</main>
+<script>
+const defaults={A:{day:"Wtorek",items:["Martwy ciąg","Wiosłowanie","Wyciskanie na klatkę","Wyciskanie na barki","Uginanie ramion","Prostowanie ramion","Brzuch"]},B:{day:"Czwartek",items:["Ćwiczenie 1 — wpisz nazwę","Ćwiczenie 2 — wpisz nazwę","Ćwiczenie 3 — wpisz nazwę","Ćwiczenie 4 — wpisz nazwę","Ćwiczenie 5 — wpisz nazwę"]},C:{day:"Sobota",items:["Ćwiczenie 1 — wpisz nazwę","Ćwiczenie 2 — wpisz nazwę","Ćwiczenie 3 — wpisz nazwę","Ćwiczenie 4 — wpisz nazwę","Ćwiczenie 5 — wpisz nazwę"]}};
+let current="A";const $=id=>document.getElementById(id);
+const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
+function render(){const plan=read("plan",defaults)[current];$("workoutTitle").textContent="Trening "+current;$("workoutDay").textContent=plan.day;$("exerciseList").innerHTML=plan.items.map((name,i)=>`<div class="exercise"><label>Nazwa ćwiczenia ${i+1}</label><input data-name="${i}" value="${String(name).replace(/"/g,"&quot;")}"><div class="grid"><div><label>Ciężar (kg)</label><input data-kg="${i}" type="number" step="0.5" min="0" inputmode="decimal" placeholder="np. 40"></div><div><label>Powtórzenia</label><input data-reps="${i}" type="number" min="0" inputmode="numeric" placeholder="np. 10"></div></div><label>Serie</label><input data-sets="${i}" type="number" min="1" value="3" inputmode="numeric"></div>`).join("");}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));$("workout").classList.toggle("hidden",b.dataset.tab==="history");$("history").classList.toggle("hidden",b.dataset.tab!=="history");if(b.dataset.tab!=="history"){current=b.dataset.tab;render()}else renderHistory()});
+$("saveWorkout").onclick=()=>{const entries=[...document.querySelectorAll("[data-name]")].map((n,i)=>({name:n.value,kg:document.querySelector(`[data-kg="${i}"]`).value,reps:document.querySelector(`[data-reps="${i}"]`).value,sets:document.querySelector(`[data-sets="${i}"]`).value}));let p=read("plan",defaults);p[current].items=entries.map(e=>e.name);localStorage.setItem("plan",JSON.stringify(p));let logs=read("logs",[]);logs.unshift({type:current,date:new Date().toLocaleDateString("pl-PL"),entries});localStorage.setItem("logs",JSON.stringify(logs));alert("Trening zapisany! Dobra robota 💪");};
+function renderHistory(){let logs=read("logs",[]);$("historyList").innerHTML=logs.length?logs.map(l=>`<div class="log"><b>${l.date} · Trening ${l.type}</b>${l.entries.map(e=>`<div class="small muted">${e.name}: ${e.kg||"—"} kg · ${e.sets||"—"} serii · ${e.reps||"—"} powt.</div>`).join("")}</div>`).join(""):"Nie ma jeszcze zapisanych treningów."}
+$("weightDateInput").value=new Date().toISOString().slice(0,10);function showWeight(){let a=read("weights",[]);if(a.length){let last=a[0];$("weightInfo").textContent=`Ostatni zapis: ${last.kg} kg (${last.date}). Cel: 76 kg. Do celu: ${Math.max(0,last.kg-76).toFixed(1)} kg.`}}$("saveWeight").onclick=()=>{let kg=parseFloat($("weight").value);if(!kg||kg<30||kg>300){alert("Wpisz prawidłową wagę.");return}let a=read("weights",[]);a.unshift({kg,date:$("weightDateInput").value});localStorage.setItem("weights",JSON.stringify(a));showWeight();alert("Waga zapisana.");};showWeight();render();
+</script></body></html>
